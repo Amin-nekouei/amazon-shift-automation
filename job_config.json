@@ -1,0 +1,16 @@
+{
+  "locations": [
+    
+    {
+      "city": "Troutdale, OR, USA",
+      "postal_code": "K1R0G1",
+      "job_url": "https://hiring.amazon.com/app#/jobSearch?query=&postal=&locale=en-US"
+    }
+  ],
+  "preferences": {
+    "weekly_hours": "Full-time (30+ hours)",
+    "time_preferences": ["Early morning", "Daytime", "Evening", "Night", "Weekday", "Weekend"],
+    "duration": "Regular - more than three months",
+    "start_time": "As soon as possible"
+  }
+}
