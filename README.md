@@ -1,63 +1,60 @@
-Amazon Shift Finder Bot
+# Shift Finder Bot
 
-🚀 Overview
+A Python automation tool that watches a job portal for newly posted warehouse shifts, opens the first available one, starts the application, and sends instant Telegram and email alerts so the user can finish it right away.
 
-The Amazon Shift Finder Bot is a powerful automation tool designed to streamline the process of finding and booking desirable shifts on the Amazon hiring portal. It eliminates the need for constant manual checking, helping job seekers secure shifts more efficiently across multiple locations.
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![Selenium](https://img.shields.io/badge/Selenium-43B02A?logo=selenium&logoColor=white)
+![Telegram](https://img.shields.io/badge/Telegram_Bot_API-26A5E4?logo=telegram&logoColor=white)
 
-✨ Features
-Multi-Location Scanning: Automatically cycles through all configured Amazon job locations, checking for available shifts.
-Automated Application: Fills in required application details (postal code, city, work hours, time preferences, duration, start time) and attempts to book shifts.
-Silent Operation: Runs in a headless browser, meaning no browser window pops up, allowing for background operation without disturbance.
-Real-time Status Updates: Provides live feedback on the bot's activities directly within its intuitive Graphical User Interface (GUI).
-Configurable Preferences: Easily adjust preferences for weekly hours, time of day, shift duration, and preferred start time via a `job_config.json` file.
-Adjustable Retry Interval: The bot retries checking for shifts across all locations at a user-defined interval (currently 2 seconds) if no shifts are found.
-No Disturbing Sounds: Operates without any error notification sounds, ensuring a quiet experience.
+## Features
 
-💻 Technologies Used
+- **Continuous monitoring** of the job search page for every location configured in `job_config.json`.
+- **Browser automation with Selenium:** handles the cookie banner and pop-ups, finds a job card, selects a schedule and clicks Apply.
+- **Real-time alerts:** status updates go to a Telegram chat through the Bot API, and an email is sent over SMTP (SSL) the moment a job is found.
+- **Resilient loop:** detects page-load failures and server timeouts and backs off before retrying, instead of crashing.
+- **Configuration and secrets kept out of the code:** locations and preferences live in `job_config.json`, credentials in a `.env` file loaded with `python-dotenv`.
+- **Automatic driver management:** `webdriver-manager` downloads a ChromeDriver that matches the installed Chrome.
 
-This bot is built using a robust stack of Python libraries and tools:
+## How it works
 
-Python: The core programming language orchestrating all bot functionalities, from data processing to web interaction and GUI management.
-Selenium WebDriver: Essential for browser automation, allowing the bot to interact with web elements, navigate pages, fill forms, and click buttons on the Amazon hiring website just like a human user.
-Tkinter: Python's standard GUI toolkit, used to create the simple, interactive graphical interface for starting, stopping, and monitoring the bot's status.
-PyInstaller: Utilized to package the entire Python application and its dependencies into a single, standalone executable (`.exe`), making it easily distributable and runnable without requiring a Python environment installation on the client's machine.
+```mermaid
+flowchart LR
+    A[job_config.json] --> B[main.py]
+    B --> C{For each location}
+    C --> D[bot.run_bot: Selenium]
+    D -->|no job yet| D
+    D -->|job found| E[Telegram + email alert]
+    E --> F[Select schedule → Apply]
+    F --> G[Browser stays open for the user]
+```
 
-🛠️ Setup and Installation
+## Setup
 
-Follow these steps to set up and run the Amazon Shift Finder Bot:
+1. Install Python 3.9+ and Google Chrome.
+2. Install the dependencies:
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate        # Windows: .venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
+3. Copy `.env.example` to `.env` and fill in your Telegram bot token, chat ID and a Gmail app password.
+4. Edit `job_config.json` with your locations and preferences.
+5. Run it:
+   ```bash
+   python main.py
+   ```
 
-1. Prerequisites
+## Project structure
 
-* Python 3.x installed on your system.
-* Google Chrome browser installed (the bot uses ChromeDriver, which Selenium manages).
+```
+├── main.py            # Loads the config and runs the bot for each location
+├── bot.py             # Selenium workflow, Telegram and email notifications
+├── job_config.json    # Locations and job preferences
+├── .env.example       # Template for credentials
+├── requirements.txt
+└── gui/assets/        # Notification sounds
+```
 
-2. Clone the Repository
+## Author
 
-git clone [https://github.com/](https://github.com/)[Your GitHub Username]/[Repository Name].git
-cd [Repository Name]
-
-3. Install Dependencies
-It's recommended to use a virtual environment:
-
-python -m venv venv
-# On Windows
-.\venv\Scripts\activate
-# On macOS/Linux
-source venv/bin/activate
-
-pip install -r requirements.txt
-
-4. Configuration (job_config.json)
-The bot's behavior, including locations and job preferences, is controlled via the gui/job_config.json file.
-
-Running the Bot
-A. From Source (for developers)
-
-python main.py
-
-B. Building an Executable (.exe) (for clients/distribution)
-To create a standalone executable for easy distribution:
-
-pyinstaller --onefile --noconsole --add-data "gui/job_config.json;gui" --add-data "gui/assets;gui/assets" main.py
-
-After successful execution, the main.exe file will be found in the dist/ directory. This executable can be run on any Windows machine without Python installed.
+**Amin Nekouei** · [LinkedIn](https://www.linkedin.com/in/amin-nekouei) · [GitHub](https://github.com/Amin-nekouei)
